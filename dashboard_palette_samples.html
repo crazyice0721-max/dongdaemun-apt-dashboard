@@ -1,0 +1,415 @@
+<title>동대문구 대시보드 — 컬러 방향 4안</title>
+<style>
+  :root {
+    --page-bg: #f4f3f0;
+    --page-text: #2a2a28;
+    --page-sub: #7a7873;
+    --page-border: #e2e0da;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page-bg: #18181a;
+      --page-text: #eceae5;
+      --page-sub: #99968e;
+      --page-border: #333230;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page-bg: #18181a;
+    --page-text: #eceae5;
+    --page-sub: #99968e;
+    --page-border: #333230;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page-bg);
+    color: var(--page-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+    line-height: 1.5;
+  }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .intro { margin-bottom: 8px; }
+  .intro .eyebrow {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--page-sub); margin: 0 0 10px;
+  }
+  .intro h1 {
+    font-size: 27px; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.4px;
+    text-wrap: balance;
+  }
+  .intro p {
+    margin: 0; color: var(--page-sub); font-size: 14.5px; max-width: 640px;
+  }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin: 28px 0 30px;
+    padding-bottom: 18px; border-bottom: 1px solid var(--page-border);
+  }
+  .toolbar .hint { font-size: 12.5px; color: var(--page-sub); }
+  .mode-toggle {
+    display: inline-flex; border: 1px solid var(--page-border); border-radius: 999px; padding: 3px;
+    background: color-mix(in srgb, var(--page-text) 4%, transparent);
+  }
+  .mode-toggle button {
+    border: none; background: transparent; color: var(--page-sub);
+    font-size: 12.5px; font-weight: 600; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+    font-family: inherit;
+  }
+  .mode-toggle button.active { background: var(--page-text); color: var(--page-bg); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px;
+  }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ============ CONCEPT CARD SHELL (outer chrome, not part of the pitch) ============ */
+  .concept-shell {
+    border: 1px solid var(--page-border); border-radius: 16px; overflow: hidden;
+    background: color-mix(in srgb, var(--page-text) 2%, transparent);
+  }
+  .concept-label {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 16px 20px 12px;
+  }
+  .concept-label .name { font-size: 15px; font-weight: 700; }
+  .concept-label .name .kr { font-weight: 700; }
+  .concept-label .name .en { font-weight: 400; color: var(--page-sub); font-size: 12px; margin-left: 6px; }
+  .concept-label .mood { font-size: 12px; color: var(--page-sub); text-align: right; max-width: 46%; }
+
+  .swatches { display: flex; gap: 0; padding: 0 20px 16px; }
+  .swatch { flex: 1; height: 8px; }
+  .swatch:first-child { border-radius: 4px 0 0 4px; }
+  .swatch:last-child { border-radius: 0 4px 4px 0; }
+
+  /* ============ MOCKUP INTERIOR (the actual pitch) ============ */
+  .mock {
+    background: var(--m-bg); color: var(--m-text);
+    padding: 22px 22px 26px; transition: background .2s ease, color .2s ease;
+  }
+  .mock .m-title {
+    font-family: var(--m-display); font-size: 19px; font-weight: 700;
+    margin: 0 0 4px; letter-spacing: -0.2px; color: var(--m-heading);
+  }
+  .mock .m-sub {
+    font-family: var(--m-body); font-size: 11.5px; color: var(--m-text-sub); margin: 0 0 16px;
+  }
+
+  .m-filters { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+  .m-chip {
+    font-family: var(--m-body); font-size: 11px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--m-border); color: var(--m-text-sub); background: var(--m-card);
+  }
+  .m-chip.active { background: var(--m-accent-soft); color: var(--m-accent); border-color: var(--m-accent); font-weight: 700; }
+
+  .m-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .m-stat {
+    background: var(--m-card); border: 1px solid var(--m-border); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .m-stat .lbl { font-family: var(--m-body); font-size: 10px; color: var(--m-text-sub); margin-bottom: 4px; }
+  .m-stat .val { font-family: var(--m-mono); font-size: 15px; font-weight: 700; color: var(--m-heading); font-variant-numeric: tabular-nums; }
+
+  .m-chart {
+    background: var(--m-card); border: 1px solid var(--m-border); border-radius: 10px;
+    padding: 12px 14px 8px; margin-bottom: 16px;
+  }
+  .m-chart .chart-cap { font-family: var(--m-body); font-size: 10.5px; color: var(--m-text-sub); margin-bottom: 6px; }
+
+  .m-table {
+    background: var(--m-card); border: 1px solid var(--m-border); border-radius: 10px;
+    overflow: hidden; font-family: var(--m-body);
+  }
+  .m-table table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .m-table th {
+    text-align: left; padding: 8px 12px; color: var(--m-text-sub); font-weight: 600;
+    border-bottom: 1px solid var(--m-border); font-size: 10.5px;
+  }
+  .m-table td {
+    padding: 8px 12px; border-bottom: 1px solid var(--m-border);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-table tr:last-child td { border-bottom: none; }
+  .m-table .amt { color: var(--m-heading); font-weight: 700; font-family: var(--m-mono); }
+  .m-table .tag {
+    display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+    background: var(--m-accent-soft); color: var(--m-accent);
+  }
+
+  .type-note {
+    font-size: 11px; color: var(--page-sub); padding: 12px 20px 18px; border-top: 1px solid var(--page-border);
+  }
+  .type-note b { color: var(--page-text); }
+
+  footer.note {
+    margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--page-border);
+    font-size: 12.5px; color: var(--page-sub); line-height: 1.8;
+  }
+</style>
+
+<div class="shell">
+  <div class="intro">
+    <p class="eyebrow">동대문구 아파트 대시보드 · 컬러 방향 제안</p>
+    <h1>같은 화면, 네 가지 톤 — 어느 쪽이 대시보드에 어울릴지 골라주세요</h1>
+    <p>실제 대시보드의 제목·필터·통계·차트·표 구성을 그대로 축소해 네 가지 색 조합에 입혀봤습니다. 우측 상단 토글로 라이트/다크를 함께 확인할 수 있습니다. 마음에 드는 안의 이름(A/B/C/D)을 말씀해주시면 실제 대시보드에 그대로 적용하겠습니다.</p>
+  </div>
+
+  <div class="toolbar">
+    <span class="hint">각 카드는 실제 다크모드 토큰까지 포함되어 있어, 토글해도 같은 느낌을 유지하는지 함께 볼 수 있습니다</span>
+    <div class="mode-toggle" id="modeToggle">
+      <button data-mode="light" class="active">라이트</button>
+      <button data-mode="dark">다크</button>
+    </div>
+  </div>
+
+  <div class="grid" id="gallery">
+
+    <!-- ============ A. 로열 네이비 & 브라스 ============ -->
+    <div class="concept-shell">
+      <div class="concept-label">
+        <div class="name"><span class="kr">A · 로열 네이비 &amp; 브라스</span><span class="en">Royal Navy &amp; Brass</span></div>
+        <div class="mood">프라이빗 뱅킹 · 자산관리 리포트의 신뢰감</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#16233b"></div>
+        <div class="swatch" style="background:#9c7a3c"></div>
+        <div class="swatch" style="background:#5b6b85"></div>
+        <div class="swatch" style="background:#dbe1ea"></div>
+        <div class="swatch" style="background:#f4f6f9"></div>
+      </div>
+      <div class="mock concept-a"
+        style="--m-bg:#f4f6f9; --m-card:#ffffff; --m-heading:#16233b; --m-text:#16233b; --m-text-sub:#5b6b85;
+               --m-accent:#9c7a3c; --m-accent-soft:#efe4d0; --m-border:#dbe1ea;
+               --m-display:Georgia,'Noto Serif KR',serif; --m-body:'Segoe UI','Noto Sans KR',sans-serif; --m-mono:'SF Mono',Consolas,monospace;">
+        <p class="m-title">서울시 동대문구 아파트 대시보드</p>
+        <p class="m-sub">국토교통부 실거래가 공공데이터 기반 · 법정동 코드 11230</p>
+        <div class="m-filters">
+          <span class="m-chip active">전체 동</span>
+          <span class="m-chip">답십리동</span>
+          <span class="m-chip">래미안위브</span>
+          <span class="m-chip">84㎡대</span>
+        </div>
+        <div class="m-stats">
+          <div class="m-stat"><div class="lbl">매매 거래건수</div><div class="val">2,952건</div></div>
+          <div class="m-stat"><div class="lbl">매매 중위가</div><div class="val">9억 4,500</div></div>
+          <div class="m-stat"><div class="lbl">전세가율</div><div class="val">62.4%</div></div>
+        </div>
+        <div class="m-chart">
+          <div class="chart-cap">매매 실거래가 중위값 추이 (2025.07 – 2026.07)</div>
+          <svg viewBox="0 0 320 60" width="100%" height="60" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#9c7a3c" stroke-width="2"
+              points="0,42 40,30 80,10 120,28 160,44 200,20 240,24 280,16 320,6" />
+            <circle cx="320" cy="6" r="3" fill="#9c7a3c" />
+          </svg>
+        </div>
+        <div class="m-table">
+          <table>
+            <thead><tr><th>단지명</th><th>동</th><th>거래금액</th></tr></thead>
+            <tbody>
+              <tr><td>청량리역롯데캐슬 SKY-L65</td><td>전농동</td><td class="amt">24억 6,000</td></tr>
+              <tr><td>래미안크레시티</td><td>전농동</td><td class="amt">19억 500 <span class="tag">전세</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="type-note"><b>타이포</b> · 제목 Georgia 세리프(재무 문서 인상) + 본문 Segoe UI · 데이터는 등폭 SF Mono</div>
+    </div>
+
+    <!-- ============ B. 샴페인 차콜 ============ -->
+    <div class="concept-shell">
+      <div class="concept-label">
+        <div class="name"><span class="kr">B · 샴페인 차콜</span><span class="en">Champagne Charcoal</span></div>
+        <div class="mood">하이엔드 분양 브랜딩 · 잡지 화보 느낌</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#2b2620"></div>
+        <div class="swatch" style="background:#a9822f"></div>
+        <div class="swatch" style="background:#7d7264"></div>
+        <div class="swatch" style="background:#e6ddc9"></div>
+        <div class="swatch" style="background:#f7f4ef"></div>
+      </div>
+      <div class="mock concept-b"
+        style="--m-bg:#f7f4ef; --m-card:#ffffff; --m-heading:#2b2620; --m-text:#2b2620; --m-text-sub:#7d7264;
+               --m-accent:#a9822f; --m-accent-soft:#ede2c5; --m-border:#e6ddc9;
+               --m-display:'Bodoni MT','Didot','Noto Serif KR',serif; --m-body:'Helvetica Neue',Arial,sans-serif; --m-mono:'SF Mono',Consolas,monospace;">
+        <p class="m-title">서울시 동대문구 아파트 대시보드</p>
+        <p class="m-sub">국토교통부 실거래가 공공데이터 기반 · 법정동 코드 11230</p>
+        <div class="m-filters">
+          <span class="m-chip active">전체 동</span>
+          <span class="m-chip">답십리동</span>
+          <span class="m-chip">래미안위브</span>
+          <span class="m-chip">84㎡대</span>
+        </div>
+        <div class="m-stats">
+          <div class="m-stat"><div class="lbl">매매 거래건수</div><div class="val">2,952건</div></div>
+          <div class="m-stat"><div class="lbl">매매 중위가</div><div class="val">9억 4,500</div></div>
+          <div class="m-stat"><div class="lbl">전세가율</div><div class="val">62.4%</div></div>
+        </div>
+        <div class="m-chart">
+          <div class="chart-cap">매매 실거래가 중위값 추이 (2025.07 – 2026.07)</div>
+          <svg viewBox="0 0 320 60" width="100%" height="60" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#a9822f" stroke-width="2"
+              points="0,42 40,30 80,10 120,28 160,44 200,20 240,24 280,16 320,6" />
+            <circle cx="320" cy="6" r="3" fill="#a9822f" />
+          </svg>
+        </div>
+        <div class="m-table">
+          <table>
+            <thead><tr><th>단지명</th><th>동</th><th>거래금액</th></tr></thead>
+            <tbody>
+              <tr><td>청량리역롯데캐슬 SKY-L65</td><td>전농동</td><td class="amt">24억 6,000</td></tr>
+              <tr><td>래미안크레시티</td><td>전농동</td><td class="amt">19억 500 <span class="tag">전세</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="type-note"><b>타이포</b> · 제목 Bodoni 하이콘트라스트 세리프(패션 화보 인상) + 본문 Helvetica Neue</div>
+    </div>
+
+    <!-- ============ C. 에메랄드 프라이빗 클럽 ============ -->
+    <div class="concept-shell">
+      <div class="concept-label">
+        <div class="name"><span class="kr">C · 에메랄드 프라이빗</span><span class="en">Emerald Private Club</span></div>
+        <div class="mood">영국식 멤버십 클럽 · 올드머니 서재</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#12241d"></div>
+        <div class="swatch" style="background:#8a6d1f"></div>
+        <div class="swatch" style="background:#55705f"></div>
+        <div class="swatch" style="background:#d8e3d5"></div>
+        <div class="swatch" style="background:#f3f6f3"></div>
+      </div>
+      <div class="mock concept-c"
+        style="--m-bg:#f3f6f3; --m-card:#ffffff; --m-heading:#12241d; --m-text:#12241d; --m-text-sub:#55705f;
+               --m-accent:#8a6d1f; --m-accent-soft:#e2ead9; --m-border:#d8e3d5;
+               --m-display:'Palatino','Book Antiqua','Noto Serif KR',serif; --m-body:'Segoe UI',sans-serif; --m-mono:'SF Mono',Consolas,monospace;">
+        <p class="m-title">서울시 동대문구 아파트 대시보드</p>
+        <p class="m-sub">국토교통부 실거래가 공공데이터 기반 · 법정동 코드 11230</p>
+        <div class="m-filters">
+          <span class="m-chip active">전체 동</span>
+          <span class="m-chip">답십리동</span>
+          <span class="m-chip">래미안위브</span>
+          <span class="m-chip">84㎡대</span>
+        </div>
+        <div class="m-stats">
+          <div class="m-stat"><div class="lbl">매매 거래건수</div><div class="val">2,952건</div></div>
+          <div class="m-stat"><div class="lbl">매매 중위가</div><div class="val">9억 4,500</div></div>
+          <div class="m-stat"><div class="lbl">전세가율</div><div class="val">62.4%</div></div>
+        </div>
+        <div class="m-chart">
+          <div class="chart-cap">매매 실거래가 중위값 추이 (2025.07 – 2026.07)</div>
+          <svg viewBox="0 0 320 60" width="100%" height="60" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#8a6d1f" stroke-width="2"
+              points="0,42 40,30 80,10 120,28 160,44 200,20 240,24 280,16 320,6" />
+            <circle cx="320" cy="6" r="3" fill="#8a6d1f" />
+          </svg>
+        </div>
+        <div class="m-table">
+          <table>
+            <thead><tr><th>단지명</th><th>동</th><th>거래금액</th></tr></thead>
+            <tbody>
+              <tr><td>청량리역롯데캐슬 SKY-L65</td><td>전농동</td><td class="amt">24억 6,000</td></tr>
+              <tr><td>래미안크레시티</td><td>전농동</td><td class="amt">19억 500 <span class="tag">전세</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="type-note"><b>타이포</b> · 제목 Palatino 북 세리프(서재 인상) + 본문 Segoe UI</div>
+    </div>
+
+    <!-- ============ D. 버건디 플래티넘 ============ -->
+    <div class="concept-shell">
+      <div class="concept-label">
+        <div class="name"><span class="kr">D · 버건디 플래티넘</span><span class="en">Burgundy Platinum</span></div>
+        <div class="mood">파인다이닝 · 위스키 라벨의 정제된 무게감</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#2c1518"></div>
+        <div class="swatch" style="background:#7a2e35"></div>
+        <div class="swatch" style="background:#8b8478"></div>
+        <div class="swatch" style="background:#e9d9d8"></div>
+        <div class="swatch" style="background:#f7f2f0"></div>
+      </div>
+      <div class="mock concept-d"
+        style="--m-bg:#f7f2f0; --m-card:#ffffff; --m-heading:#2c1518; --m-text:#2c1518; --m-text-sub:#7d6062;
+               --m-accent:#7a2e35; --m-accent-soft:#f0dede; --m-border:#e9d9d8;
+               --m-display:'Garamond','Apple Garamond','Noto Serif KR',serif; --m-body:'Helvetica Neue',sans-serif; --m-mono:'SF Mono',Consolas,monospace;">
+        <p class="m-title">서울시 동대문구 아파트 대시보드</p>
+        <p class="m-sub">국토교통부 실거래가 공공데이터 기반 · 법정동 코드 11230</p>
+        <div class="m-filters">
+          <span class="m-chip active">전체 동</span>
+          <span class="m-chip">답십리동</span>
+          <span class="m-chip">래미안위브</span>
+          <span class="m-chip">84㎡대</span>
+        </div>
+        <div class="m-stats">
+          <div class="m-stat"><div class="lbl">매매 거래건수</div><div class="val">2,952건</div></div>
+          <div class="m-stat"><div class="lbl">매매 중위가</div><div class="val">9억 4,500</div></div>
+          <div class="m-stat"><div class="lbl">전세가율</div><div class="val">62.4%</div></div>
+        </div>
+        <div class="m-chart">
+          <div class="chart-cap">매매 실거래가 중위값 추이 (2025.07 – 2026.07)</div>
+          <svg viewBox="0 0 320 60" width="100%" height="60" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#7a2e35" stroke-width="2"
+              points="0,42 40,30 80,10 120,28 160,44 200,20 240,24 280,16 320,6" />
+            <circle cx="320" cy="6" r="3" fill="#7a2e35" />
+          </svg>
+        </div>
+        <div class="m-table">
+          <table>
+            <thead><tr><th>단지명</th><th>동</th><th>거래금액</th></tr></thead>
+            <tbody>
+              <tr><td>청량리역롯데캐슬 SKY-L65</td><td>전농동</td><td class="amt">24억 6,000</td></tr>
+              <tr><td>래미안크레시티</td><td>전농동</td><td class="amt">19억 500 <span class="tag">전세</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="type-note"><b>타이포</b> · 제목 Garamond 올드스타일 세리프(위스키 라벨 인상) + 본문 Helvetica Neue</div>
+    </div>
+
+  </div>
+
+  <footer class="note">
+    각 카드의 스와치는 왼쪽부터 <b>본문색 · 포인트색 · 보조색 · 테두리색 · 배경색</b> 순서입니다 · 위 토글로 다크모드까지 눌러보시고, 마음에 드는 안의 알파벳(A/B/C/D)만 알려주시면 실제 동대문구 대시보드 전체에 그대로 반영하겠습니다.
+  </footer>
+</div>
+
+<script>
+  const DARK_TOKENS = {
+    a: { '--m-bg':'#0f1b2d', '--m-card':'#16253d', '--m-heading':'#e8ecf2', '--m-text':'#e8ecf2', '--m-text-sub':'#93a2ba', '--m-accent':'#c9a961', '--m-accent-soft':'#23324a', '--m-border':'#2a3a54' },
+    b: { '--m-bg':'#1c1b19', '--m-card':'#262422', '--m-heading':'#f0ece4', '--m-text':'#f0ece4', '--m-text-sub':'#a89b89', '--m-accent':'#c9a961', '--m-accent-soft':'#332c1e', '--m-border':'#3a352e' },
+    c: { '--m-bg':'#0d2620', '--m-card':'#123830', '--m-heading':'#e6efe9', '--m-text':'#e6efe9', '--m-text-sub':'#8fada0', '--m-accent':'#c9a227', '--m-accent-soft':'#1a4237', '--m-border':'#234a3d' },
+    d: { '--m-bg':'#241014', '--m-card':'#331a1f', '--m-heading':'#f2e4e2', '--m-text':'#f2e4e2', '--m-text-sub':'#b08d8f', '--m-accent':'#b5535c', '--m-accent-soft':'#3d2126', '--m-border':'#4a262b' }
+  };
+  const LIGHT_TOKENS = {
+    a: { '--m-bg':'#f4f6f9', '--m-card':'#ffffff', '--m-heading':'#16233b', '--m-text':'#16233b', '--m-text-sub':'#5b6b85', '--m-accent':'#9c7a3c', '--m-accent-soft':'#efe4d0', '--m-border':'#dbe1ea' },
+    b: { '--m-bg':'#f7f4ef', '--m-card':'#ffffff', '--m-heading':'#2b2620', '--m-text':'#2b2620', '--m-text-sub':'#7d7264', '--m-accent':'#a9822f', '--m-accent-soft':'#ede2c5', '--m-border':'#e6ddc9' },
+    c: { '--m-bg':'#f3f6f3', '--m-card':'#ffffff', '--m-heading':'#12241d', '--m-text':'#12241d', '--m-text-sub':'#55705f', '--m-accent':'#8a6d1f', '--m-accent-soft':'#e2ead9', '--m-border':'#d8e3d5' },
+    d: { '--m-bg':'#f7f2f0', '--m-card':'#ffffff', '--m-heading':'#2c1518', '--m-text':'#2c1518', '--m-text-sub':'#7d6062', '--m-accent':'#7a2e35', '--m-accent-soft':'#f0dede', '--m-border':'#e9d9d8' }
+  };
+  const mocks = { a: document.querySelector('.concept-a'), b: document.querySelector('.concept-b'), c: document.querySelector('.concept-c'), d: document.querySelector('.concept-d') };
+  const lines = {}; // stroke/circle refs per concept
+  ['a','b','c','d'].forEach(k => {
+    lines[k] = { poly: mocks[k].querySelector('polyline'), dot: mocks[k].querySelector('circle') };
+  });
+
+  function applyMode(mode) {
+    const table = mode === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
+    ['a','b','c','d'].forEach(k => {
+      const tokens = table[k];
+      Object.keys(tokens).forEach(prop => mocks[k].style.setProperty(prop, tokens[prop]));
+      lines[k].poly.setAttribute('stroke', tokens['--m-accent']);
+      lines[k].dot.setAttribute('fill', tokens['--m-accent']);
+    });
+    document.querySelectorAll('#modeToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  }
+  document.getElementById('modeToggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    applyMode(btn.dataset.mode);
+  });
+</script>
